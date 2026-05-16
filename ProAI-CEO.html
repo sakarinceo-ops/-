@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProAI System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #09090f;
+  --surface: #111118;
+  --surface2: #18181f;
+  --surface3: #1e1e28;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --accent: #7c6aff;
+  --accent2: #a78bfa;
+  --accent-glow: rgba(124,106,255,0.2);
+  --green: #4ade80;
+  --red: #f87171;
+  --amber: #fbbf24;
+  --text: #eeeeff;
+  --text-muted: #8b89a8;
+  --text-dim: #44425e;
+  --font-d: 'Syne', sans-serif;
+  --font-b: 'Noto Sans Thai', sans-serif;
+}
+html, body { height: 100%; font-family: var(--font-b); background: var(--bg); color: var(--text); overflow: hidden; }
+
+/* ===== LAYOUT ===== */
+#root { display: flex; height: 100vh; }
+#sidebar { width: 220px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
+#main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+/* ===== SIDEBAR ===== */
+.sb-logo { padding: 20px 18px 16px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border); }
+.sb-logo-icon { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); display: flex; align-items: center; justify-content: center; font-family: var(--font-d); font-weight: 800; font-size: 16px; color: #fff; }
+.sb-logo-text { font-family: var(--font-d); font-weight: 800; font-size: 18px; }
+.sb-role { font-size: 10px; color: var(--accent2); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+
+.sb-nav { padding: 12px 10px; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.sb-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; font-size: 13.5px; color: var(--text-muted); cursor: pointer; transition: all 0.15s; border: none; background: none; width: 100%; text-align: left; font-family: var(--font-b); }
+.sb-item:hover { background: var(--surface2); color: var(--text); }
+.sb-item.active { background: rgba(124,106,255,0.15); color: var(--accent2); }
+.sb-item .icon { font-size: 17px; width: 20px; text-align: center; }
+.sb-section { font-size: 10px; color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase; padding: 14px 10px 4px; font-weight: 600; }
+
+.sb-footer { padding: 12px; border-top: 1px solid var(--border); }
+.sb-user { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 8px; background: var(--surface2); }
+.sb-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; }
+.sb-uname { font-size: 12.5px; font-weight: 600; }
+.sb-utag { font-size: 10px; color: var(--accent2); }
+
+/* ===== PAGES ===== */
+.page { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+.page.active { display: flex; }
+
+/* TOPBAR */
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 0 24px; height: 56px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.topbar-title { font-family: var(--font-d); font-size: 18px; font-weight: 700; }
+.topbar-sub { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.badge-green { background: rgba(74,222,128,0.1); color: var(--green); }
+.badge-amber { background: rgba(251,191,36,0.1); color: var(--amber); }
+.badge-red { background: rgba(248,113,113,0.1); color: var(--red); }
+.badge-purple { background: rgba(124,106,255,0.15); color: var(--accent2); }
+
+/* PAGE CONTENT */
+.page-body { flex: 1; overflow-y: auto; padding: 24px; }
+.page-body::-webkit-scrollbar { width: 4px; }
+.page-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+/* CARDS */
+.card { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+.card-title { font-size: 12px; color: var(--text-muted); font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 8px; }
+.card-val { font-family: var(--font-d); font-size: 28px; font-weight: 700; }
+.card-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+.card-change { font-size: 12px; margin-top: 4px; }
+.up { color: var(--green); }
+.down { color: var(--red); }
+
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+
+/* TABLE */
+.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.tbl th { text-align: left; padding: 10px 14px; font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+.tbl td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.tbl tr:last-child td { border-bottom: none; }
+.tbl tr:hover td { background: rgba(255,255,255,0.02); }
+.tbl-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--surface3); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: var(--accent2); }
+
+/* CHART BAR (CSS only) */
+.mini-chart { display: flex; align-items: flex-end; gap: 4px; height: 50px; }
+.bar { flex: 1; border-radius: 4px 4px 0 0; background: rgba(124,106,255,0.3); transition: background 0.2s; }
+.bar:hover { background: var(--accent); }
+.bar.today { background: var(--accent); }
+
+/* ACTIVITY FEED */
+.feed-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.feed-item:last-child { border-bottom: none; }
+.feed-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+.feed-text { font-size: 13px; line-height: 1.5; }
+.feed-time { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+/* ===== SETTINGS PAGE ===== */
+.setting-group { margin-bottom: 24px; }
+.setting-group-title { font-family: var(--font-d); font-size: 14px; font-weight: 700; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.setting-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.setting-row:last-child { border-bottom: none; }
+.setting-label { font-size: 14px; font-weight: 500; }
+.setting-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+/* INPUTS */
+.inp { background: var(--surface3); border: 1px solid var(--border2); border-radius: 8px; padding: 9px 14px; color: var(--text); font-size: 13.5px; font-family: var(--font-b); outline: none; width: 100%; transition: border-color 0.2s; }
+.inp:focus { border-color: var(--accent); }
+.inp-sm { width: 240px; }
+textarea.inp { resize: vertical; min-height: 80px; }
+
+.toggle { position: relative; width: 42px; height: 24px; flex-shrink: 0; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider { position: absolute; inset: 0; background: var(--surface3); border-radius: 24px; cursor: pointer; border: 1px solid var(--border2); transition: 0.2s; }
+.toggle-slider:before { content: ''; position: absolute; width: 16px; height: 16px; left: 3px; bottom: 3px; background: var(--text-muted); border-radius: 50%; transition: 0.2s; }
+.toggle input:checked + .toggle-slider { background: rgba(124,106,255,0.3); border-color: var(--accent); }
+.toggle input:checked + .toggle-slider:before { transform: translateX(18px); background: var(--accent); }
+
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 8px; font-size: 13.5px; font-family: var(--font-b); font-weight: 600; cursor: pointer; border: none; transition: all 0.15s; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #6b59e8; }
+.btn-ghost { background: var(--surface3); color: var(--text); border: 1px solid var(--border2); }
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent2); }
+.btn-danger { background: rgba(248,113,113,0.15); color: var(--red); border: 1px solid rgba(248,113,113,0.2); }
+.btn-danger:hover { background: rgba(248,113,113,0.25); }
+
+/* ===== CHAT PAGE ===== */
+#chat-msgs { flex: 1; overflow-y: auto; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; }
+#chat-msgs::-webkit-scrollbar { width: 4px; }
+#chat-msgs::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+.cmsg { display: flex; gap: 10px; animation: fadeUp 0.25s ease; }
+.cmsg.user { justify-content: flex-end; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+.cbubble { max-width: 70%; padding: 11px 15px; border-radius: 14px; font-size: 14px; line-height: 1.6; }
+.cmsg.bot .cbubble { background: var(--surface2); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+.cmsg.user .cbubble { background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+.cav { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #9c78ff); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; font-family: var(--font-d); color: #fff; flex-shrink: 0; margin-top: 2px; }
+.typing-dots { display: flex; gap: 4px; align-items: center; padding: 4px 0; }
+.typing-dots span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent2); animation: bounce 1.2s infinite; }
+.typing-dots span:nth-child(2) { animation-delay:.18s; }
+.typing-dots span:nth-child(3) { animation-delay:.36s; }
+@keyframes bounce { 0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-5px);opacity:1} }
+#chat-inputbar { padding: 12px 20px 16px; border-top: 1px solid var(--border); flex-shrink: 0; }
+.chat-wrap { display: flex; gap: 8px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 14px; padding: 8px 8px 8px 16px; }
+.chat-wrap:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+#chat-input { flex: 1; background: transparent; border: none; outline: none; resize: none; font-size: 14px; font-family: var(--font-b); color: var(--text); line-height: 1.5; max-height: 100px; }
+#chat-input::placeholder { color: var(--text-dim); }
+#chat-send { width: 36px; height: 36px; border-radius: 10px; background: var(--accent); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; }
+#chat-send:hover { background: #6b59e8; }
+#chat-send:disabled { background: var(--surface3); cursor: not-allowed; }
+#chat-send svg { fill: #fff; width: 15px; height: 15px; }
+#chat-send:disabled svg { fill: var(--text-dim); }
+
+/* ===== USERS PAGE ===== */
+.user-card { display: flex; align-items: center; gap: 14px; padding: 14px; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; transition: border-color 0.15s; }
+.user-card:hover { border-color: var(--border2); }
+.user-card-av { width: 40px; height: 40px; border-radius: 50%; background: var(--surface3); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: var(--accent2); flex-shrink: 0; }
+.user-card-info { flex: 1; }
+.user-card-name { font-size: 14px; font-weight: 600; }
+.user-card-email { font-size: 12px; color: var(--text-muted); }
+.user-card-actions { display: flex; gap: 6px; }
+
+/* TOAST */
+#toast { position: fixed; bottom: 24px; right: 24px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 10px; padding: 12px 18px; font-size: 13.5px; display: flex; align-items: center; gap: 8px; opacity: 0; transform: translateY(10px); transition: all 0.3s; pointer-events: none; z-index: 9999; }
+#toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div id="root">
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-icon">P</div>
+    <div>
+      <div class="sb-logo-text">ProAI</div>
+      <div class="sb-role">CEO Panel</div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section">หลัก</div>
+    <button class="sb-item active" onclick="goPage('dashboard', this)">
+      <span class="icon">📊</span> Dashboard
+    </button>
+    <button class="sb-item" onclick="goPage('chat', this)">
+      <span class="icon">💬</span> ทดสอบ AI
+    </button>
+    <div class="sb-section">จัดการ</div>
+    <button class="sb-item" onclick="goPage('users', this)">
+      <span class="icon">👥</span> ผู้ใช้งาน
+    </button>
+    <button class="sb-item" onclick="goPage('stats', this)">
+      <span class="icon">📈</span> สถิติ
+    </button>
+    <div class="sb-section">ระบบ</div>
+    <button class="sb-item" onclick="goPage('settings', this)">
+      <span class="icon">⚙️</span> ตั้งค่า AI
+    </button>
+    <button class="sb-item" onclick="goPage('plans', this)">
+      <span class="icon">💰</span> แพ็กเกจ
+    </button>
+  </nav>
+  <div class="sb-footer">
+    <div class="sb-user">
+      <div class="sb-avatar">C</div>
+      <div>
+        <div class="sb-uname">CEO</div>
+        <div class="sb-utag">⭐ Owner</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- ===== DASHBOARD ===== -->
+  <div class="page active" id="page-dashboard">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">Dashboard</div>
+        <div class="topbar-sub">ภาพรวมระบบ ProAI ทั้งหมด</div>
+      </div>
+      <span class="badge badge-green">● ระบบปกติ</span>
+    </div>
+    <div class="page-body">
+      <div class="grid-4">
+        <div class="card">
+          <div class="card-title">ผู้ใช้ทั้งหมด</div>
+          <div class="card-val">1,284</div>
+          <div class="card-change up">↑ +48 วันนี้</div>
+        </div>
+        <div class="card">
+          <div class="card-title">ข้อความวันนี้</div>
+          <div class="card-val">9,312</div>
+          <div class="card-change up">↑ +12% จากเมื่อวาน</div>
+        </div>
+        <div class="card">
+          <div class="card-title">รายได้เดือนนี้</div>
+          <div class="card-val">฿24,800</div>
+          <div class="card-change up">↑ +฿3,200</div>
+        </div>
+        <div class="card">
+          <div class="card-title">สมาชิก Pro</div>
+          <div class="card-val">87</div>
+          <div class="card-change up">↑ +5 สัปดาห์นี้</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">ข้อความ 7 วันล่าสุด</div>
+          <div style="margin-top:12px;">
+            <div class="mini-chart">
+              <div class="bar" style="height:55%" title="จ"></div>
+              <div class="bar" style="height:70%" title="อ"></div>
+              <div class="bar" style="height:45%" title="พ"></div>
+              <div class="bar" style="height:80%" title="พฤ"></div>
+              <div class="bar" style="height:60%" title="ศ"></div>
+              <div class="bar" style="height:90%" title="ส"></div>
+              <div class="bar today" style="height:100%" title="อา"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);margin-top:4px;">
+              <span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span><span style="color:var(--accent2)">วันนี้</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">กิจกรรมล่าสุด</div>
+          <div class="feed-item">
+            <div class="feed-dot" style="background:var(--green)"></div>
+            <div>
+              <div class="feed-text">ผู้ใช้ใหม่ <b>somchai@gmail.com</b> สมัครสมาชิก</div>
+              <div class="feed-time">2 นาทีที่แล้ว</div>
+            </div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-dot" style="background:var(--accent)"></div>
+            <div>
+              <div class="feed-text"><b>nong_ai</b> อัปเกรดเป็น Pro Plan</div>
+              <div class="feed-time">15 นาทีที่แล้ว</div>
+            </div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-dot" style="background:var(--amber)"></div>
+            <div>
+              <div class="feed-text">ส่งข้อความถึง AI รวม 1,000 ครั้งวันนี้</div>
+              <div class="feed-time">1 ชั่วโมงที่แล้ว</div>
+            </div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-dot" style="background:var(--green)"></div>
+            <div>
+              <div class="feed-text">ชำระเงิน ฿299 จาก <b>malee_pro</b></div>
+              <div class="feed-time">3 ชั่วโมงที่แล้ว</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">ผู้ใช้งานล่าสุด</div>
+        <table class="tbl" style="margin-top:10px;">
+          <thead>
+            <tr>
+              <th>ผู้ใช้</th>
+              <th>แพ็กเกจ</th>
+              <th>ข้อความวันนี้</th>
+              <th>สมัครเมื่อ</th>
+              <th>สถานะ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><div style="display:flex;align-items:center;gap:8px;"><div class="tbl-avatar">S</div>somchai99</div></td><td><span class="badge badge-purple">Pro</span></td><td>142</td><td>วันนี้</td><td><span class="badge badge-green">ใช้งาน</span></td></tr>
+            <tr><td><div style="display:flex;align-items:center;gap:8px;"><div class="tbl-avatar">M</div>malee_ai</div></td><td><span class="badge badge-green">Free</span></td><td>28</td><td>เมื่อวาน</td><td><span class="badge badge-green">ใช้งาน</span></td></tr>
+            <tr><td><div style="display:flex;align-items:center;gap:8px;"><div class="tbl-avatar">N</div>nong2025</div></td><td><span class="badge badge-purple">Pro</span></td><td>89</td><td>3 วันที่แล้ว</td><td><span class="badge badge-green">ใช้งาน</span></td></tr>
+            <tr><td><div style="display:flex;align-items:center;gap:8px;"><div class="tbl-avatar">P</div>pranee_th</div></td><td><span class="badge badge-green">Free</span></td><td>0</td><td>1 สัปดาห์</td><td><span class="badge badge-amber">ไม่ active</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CHAT TEST ===== -->
+  <div class="page" id="page-chat">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">ทดสอบ AI</div>
+        <div class="topbar-sub">ทดสอบ ProAI ก่อน Deploy</div>
+      </div>
+      <span class="badge badge-purple">Claude Sonnet</span>
+    </div>
+    <div id="chat-msgs">
+      <div class="cmsg bot">
+        <div class="cav">P</div>
+        <div class="cbubble">สวัสดีครับ! ผม ProAI พร้อมให้บริการแล้วครับ 🚀 ถามอะไรได้เลยครับ</div>
+      </div>
+    </div>
+    <div id="chat-inputbar">
+      <div class="chat-wrap">
+        <textarea id="chat-input" placeholder="ทดสอบพิมพ์คำถาม..." rows="1"></textarea>
+        <button id="chat-send" onclick="chatSend()">
+          <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== USERS ===== -->
+  <div class="page" id="page-users">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">จัดการผู้ใช้งาน</div>
+        <div class="topbar-sub">ดู แบน หรือแก้ไขสิทธิ์ผู้ใช้</div>
+      </div>
+      <button class="btn btn-primary" onclick="toast('เพิ่มผู้ใช้สำเร็จ ✅')">+ เพิ่มผู้ใช้</button>
+    </div>
+    <div class="page-body">
+      <div id="user-list"></div>
+    </div>
+  </div>
+
+  <!-- ===== STATS ===== -->
+  <div class="page" id="page-stats">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">สถิติการใช้งาน</div>
+        <div class="topbar-sub">วิเคราะห์ข้อมูลเชิงลึก</div>
+      </div>
+    </div>
+    <div class="page-body">
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title">ข้อความเฉลี่ย/วัน</div>
+          <div class="card-val">8,450</div>
+          <div class="card-sub">เฉลี่ย 30 วัน</div>
+        </div>
+        <div class="card">
+          <div class="card-title">เวลาตอบเฉลี่ย</div>
+          <div class="card-val">1.2s</div>
+          <div class="card-sub">เร็วกว่า GPT-4</div>
+        </div>
+        <div class="card">
+          <div class="card-title">ความพึงพอใจ</div>
+          <div class="card-val">96%</div>
+          <div class="card-change up">↑ สูงมาก</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">ประเภทคำถามยอดนิยม</div>
+          <div style="margin-top:14px;display:flex;flex-direction:column;gap:10px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>เขียนคอนเทนต์</span><span style="color:var(--accent2)">38%</span></div>
+              <div style="height:6px;background:var(--surface3);border-radius:4px;"><div style="width:38%;height:100%;background:var(--accent);border-radius:4px;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>ตอบคำถามทั่วไป</span><span style="color:var(--accent2)">27%</span></div>
+              <div style="height:6px;background:var(--surface3);border-radius:4px;"><div style="width:27%;height:100%;background:var(--accent2);border-radius:4px;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>แปลภาษา</span><span style="color:var(--accent2)">20%</span></div>
+              <div style="height:6px;background:var(--surface3);border-radius:4px;"><div style="width:20%;height:100%;background:var(--green);border-radius:4px;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span>ไอเดียธุรกิจ</span><span style="color:var(--accent2)">15%</span></div>
+              <div style="height:6px;background:var(--surface3);border-radius:4px;"><div style="width:15%;height:100%;background:var(--amber);border-radius:4px;"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">รายได้รายเดือน</div>
+          <div style="margin-top:12px;display:flex;align-items:flex-end;gap:5px;height:80px;">
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;"><div style="flex:1;width:100%;background:rgba(124,106,255,0.25);border-radius:4px 4px 0 0;min-height:20px;" title="ม.ค."></div><span style="font-size:9px;color:var(--text-muted)">ม.ค.</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:60%;"><div style="flex:1;width:100%;background:rgba(124,106,255,0.25);border-radius:4px 4px 0 0;"></div><span style="font-size:9px;color:var(--text-muted)">ก.พ.</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:70%;"><div style="flex:1;width:100%;background:rgba(124,106,255,0.25);border-radius:4px 4px 0 0;"></div><span style="font-size:9px;color:var(--text-muted)">มี.ค.</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:85%;"><div style="flex:1;width:100%;background:rgba(124,106,255,0.25);border-radius:4px 4px 0 0;"></div><span style="font-size:9px;color:var(--text-muted)">เม.ย.</span></div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;"><div style="flex:1;width:100%;background:var(--accent);border-radius:4px 4px 0 0;"></div><span style="font-size:9px;color:var(--accent2)">พ.ค.</span></div>
+          </div>
+          <div style="margin-top:8px;font-size:12px;color:var(--text-muted);">รวมปีนี้: <span style="color:var(--green);font-weight:600;">฿98,400</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SETTINGS ===== -->
+  <div class="page" id="page-settings">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">ตั้งค่า AI</div>
+        <div class="topbar-sub">ปรับแต่งพฤติกรรมของ ProAI</div>
+      </div>
+      <button class="btn btn-primary" onclick="saveSettings()">💾 บันทึก</button>
+    </div>
+    <div class="page-body">
+      <div class="setting-group">
+        <div class="setting-group-title">🔑 API & โมเดล</div>
+        <div class="setting-row">
+          <div><div class="setting-label">Claude API Key</div><div class="setting-desc">ใส่ Key จาก console.anthropic.com</div></div>
+          <input id="s-apikey" class="inp inp-sm" type="password" placeholder="sk-ant-api03-..." />
+        </div>
+        <div class="setting-row">
+          <div><div class="setting-label">โมเดล AI</div><div class="setting-desc">เลือกความฉลาดและความเร็ว</div></div>
+          <select id="s-model" class="inp inp-sm">
+            <option value="claude-sonnet-4-20250514">Claude Sonnet 4 (แนะนำ)</option>
+            <option value="claude-haiku-4-5-20251001">Claude Haiku 4.5 (เร็ว/ถูก)</option>
+            <option value="claude-opus-4-6">Claude Opus 4.6 (ฉลาดสุด)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-group-title">🤖 บุคลิก AI</div>
+        <div class="setting-row">
+          <div><div class="setting-label">ชื่อ AI</div><div class="setting-desc">ชื่อที่แสดงให้ผู้ใช้เห็น</div></div>
+          <input id="s-name" class="inp inp-sm" value="ProAI" />
+        </div>
+        <div class="setting-row" style="align-items:flex-start;padding-top:14px;">
+          <div><div class="setting-label">System Prompt</div><div class="setting-desc">กำหนดบุคลิกและขอบเขต AI</div></div>
+          <textarea id="s-prompt" class="inp inp-sm" style="width:300px;">คุณคือ ProAI ผู้ช่วย AI อัจฉริยะ ตอบภาษาไทย กระชับ ชัดเจน และเป็นมิตร</textarea>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-group-title">🔒 ข้อจำกัด</div>
+        <div class="setting-row">
+          <div><div class="setting-label">จำกัดข้อความ Free</div><div class="setting-desc">จำนวนข้อความต่อวันสำหรับ Free user</div></div>
+          <input id="s-free-limit" class="inp inp-sm" type="number" value="20" />
+        </div>
+        <div class="setting-row">
+          <div><div class="setting-label">บล็อกคำต้องห้าม</div><div class="setting-desc">AI จะปฏิเสธหัวข้อที่ไม่เหมาะสม</div></div>
+          <label class="toggle"><input type="checkbox" checked id="s-filter"><div class="toggle-slider"></div></label>
+        </div>
+        <div class="setting-row">
+          <div><div class="setting-label">โหมดซ่อมบำรุง</div><div class="setting-desc">ปิดระบบชั่วคราว</div></div>
+          <label class="toggle"><input type="checkbox" id="s-maintenance"><div class="toggle-slider"></div></label>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-group-title">⚠️ Danger Zone</div>
+        <div class="setting-row">
+          <div><div class="setting-label">ล้างข้อมูลแชททั้งหมด</div><div class="setting-desc">ลบประวัติการสนทนาทุกคน</div></div>
+          <button class="btn btn-danger" onclick="toast('ล้างข้อมูลสำเร็จ 🗑️')">ล้างข้อมูล</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PLANS ===== -->
+  <div class="page" id="page-plans">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">จัดการแพ็กเกจ</div>
+        <div class="topbar-sub">กำหนดราคาและสิทธิ์แต่ละแพ็กเกจ</div>
+      </div>
+      <button class="btn btn-primary" onclick="toast('บันทึกแพ็กเกจแล้ว ✅')">💾 บันทึก</button>
+    </div>
+    <div class="page-body">
+      <div class="grid-3">
+        <div class="card" style="border-color:var(--border2);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span class="badge badge-green">FREE</span>
+            <span style="font-size:11px;color:var(--text-muted)">เริ่มต้น</span>
+          </div>
+          <div style="font-family:var(--font-d);font-size:26px;font-weight:800;">฿0<span style="font-size:13px;font-weight:400;color:var(--text-muted)">/เดือน</span></div>
+          <div style="margin:14px 0;display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text-muted);">
+            <div>✅ <input class="inp" style="width:60px;padding:3px 8px;" value="20" /> ข้อความ/วัน</div>
+            <div>✅ ตอบภาษาไทย</div>
+            <div>❌ ประวัติแชท</div>
+            <div>❌ Priority queue</div>
+          </div>
+        </div>
+        <div class="card" style="border-color:var(--accent);box-shadow:0 0 20px var(--accent-glow);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span class="badge badge-purple">PRO ⭐</span>
+            <span style="font-size:11px;color:var(--accent2)">ยอดนิยม</span>
+          </div>
+          <div style="font-family:var(--font-d);font-size:26px;font-weight:800;">฿<input class="inp" style="width:70px;padding:3px 8px;display:inline;font-family:var(--font-d);font-size:20px;font-weight:700;" value="299" /><span style="font-size:13px;font-weight:400;color:var(--text-muted)">/เดือน</span></div>
+          <div style="margin:14px 0;display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text-muted);">
+            <div>✅ <input class="inp" style="width:80px;padding:3px 8px;" value="ไม่จำกัด" /> ข้อความ/วัน</div>
+            <div>✅ ประวัติแชท</div>
+            <div>✅ Priority queue</div>
+            <div>✅ Support 24/7</div>
+          </div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+            <span class="badge badge-amber">ENTERPRISE</span>
+            <span style="font-size:11px;color:var(--text-muted)">องค์กร</span>
+          </div>
+          <div style="font-family:var(--font-d);font-size:26px;font-weight:800;">฿<input class="inp" style="width:80px;padding:3px 8px;display:inline;font-family:var(--font-d);font-size:20px;font-weight:700;" value="1,990" /><span style="font-size:13px;font-weight:400;color:var(--text-muted)">/เดือน</span></div>
+          <div style="margin:14px 0;display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text-muted);">
+            <div>✅ ไม่จำกัดทุกอย่าง</div>
+            <div>✅ Custom AI persona</div>
+            <div>✅ API access</div>
+            <div>✅ Dedicated support</div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:4px;">
+        <div class="card-title">ช่องทางรับเงิน (PromptPay / Bank)</div>
+        <div style="display:flex;gap:14px;margin-top:12px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:200px;">
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">เลข PromptPay</div>
+            <input class="inp" placeholder="0XX-XXX-XXXX" />
+          </div>
+          <div style="flex:1;min-width:200px;">
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">ธนาคาร</div>
+            <select class="inp"><option>กสิกรไทย</option><option>ไทยพาณิชย์</option><option>กรุงไทย</option><option>กรุงเทพ</option></select>
+          </div>
+          <div style="flex:1;min-width:200px;">
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">เลขบัญชี</div>
+            <input class="inp" placeholder="XXX-X-XXXXX-X" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+</div><!-- /root -->
+
+<div id="toast"></div>
+
+<script>
+// ===== NAV =====
+function goPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ===== TOAST =====
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===== USERS =====
+const users = [
+  { name: 'somchai99', email: 'somchai@gmail.com', plan: 'Pro', msgs: 142, status: 'active' },
+  { name: 'malee_ai', email: 'malee@hotmail.com', plan: 'Free', msgs: 28, status: 'active' },
+  { name: 'nong2025', email: 'nong@gmail.com', plan: 'Pro', msgs: 89, status: 'active' },
+  { name: 'pranee_th', email: 'pranee@yahoo.com', plan: 'Free', msgs: 0, status: 'inactive' },
+  { name: 'chai_dev', email: 'chai@proai.th', plan: 'Enterprise', msgs: 312, status: 'active' },
+];
+
+function renderUsers() {
+  const list = document.getElementById('user-list');
+  list.innerHTML = users.map((u, i) => `
+    <div class="user-card">
+      <div class="user-card-av">${u.name[0].toUpperCase()}</div>
+      <div class="user-card-info">
+        <div class="user-card-name">${u.name}</div>
+        <div class="user-card-email">${u.email} · ${u.msgs} ข้อความวันนี้</div>
+      </div>
+      <span class="badge ${u.plan === 'Pro' ? 'badge-purple' : u.plan === 'Enterprise' ? 'badge-amber' : 'badge-green'}">${u.plan}</span>
+      <span class="badge ${u.status === 'active' ? 'badge-green' : 'badge-amber'}">${u.status === 'active' ? 'ใช้งาน' : 'ไม่ active'}</span>
+      <div class="user-card-actions">
+        <button class="btn btn-ghost" style="padding:6px 12px;font-size:12px;" onclick="toast('แก้ไข ${u.name} แล้ว ✅')">แก้ไข</button>
+        <button class="btn btn-danger" style="padding:6px 12px;font-size:12px;" onclick="toast('แบน ${u.name} แล้ว 🚫')">แบน</button>
+      </div>
+    </div>
+  `).join('');
+}
+renderUsers();
+
+// ===== SETTINGS =====
+function saveSettings() {
+  const key = document.getElementById('s-apikey').value.trim();
+  if (key) chatApiKey = key;
+  chatSystemPrompt = document.getElementById('s-prompt').value;
+  toast('บันทึกการตั้งค่าแล้ว ✅');
+}
+
+// ===== CHAT =====
+let chatApiKey = '';
+let chatHistory = [];
+let chatBusy = false;
+let chatSystemPrompt = 'คุณคือ ProAI ผู้ช่วย AI อัจฉริยะ ตอบภาษาไทย กระชับ ชัดเจน และเป็นมิตร';
+
+function escH(t) {
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+function addChatMsg(text, role) {
+  const msgs = document.getElementById('chat-msgs');
+  const row = document.createElement('div');
+  row.className = 'cmsg ' + role;
+  if (role === 'bot') {
+    row.innerHTML = `<div class="cav">P</div><div class="cbubble">${escH(text)}</div>`;
+  } else {
+    row.innerHTML = `<div class="cbubble">${escH(text)}</div>`;
+  }
+  msgs.appendChild(row);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('chat-msgs');
+  const row = document.createElement('div');
+  row.className = 'cmsg bot'; row.id = 'chat-typing';
+  row.innerHTML = `<div class="cav">P</div><div class="cbubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+  msgs.appendChild(row);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+async function chatSend() {
+  if (chatBusy) return;
+  const inp = document.getElementById('chat-input');
+  const text = inp.value.trim();
+  if (!text) return;
+  inp.value = ''; inp.style.height = 'auto';
+  addChatMsg(text, 'user');
+  chatHistory.push({ role: 'user', content: text });
+  chatBusy = true;
+  document.getElementById('chat-send').disabled = true;
+  showTyping();
+
+  const key = chatApiKey || document.getElementById('s-apikey')?.value?.trim() || '';
+
+  if (!key) {
+    await new Promise(r => setTimeout(r, 900 + Math.random() * 600));
+    document.getElementById('chat-typing')?.remove();
+    addChatMsg('ใส่ Claude API Key ในหน้า "ตั้งค่า AI" ก่อนนะครับ แล้วผมจะตอบได้เต็มๆ เลยครับ 😊', 'bot');
+    chatHistory.push({ role: 'assistant', content: '...' });
+    chatBusy = false;
+    document.getElementById('chat-send').disabled = false;
+    return;
+  }
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({
+        model: document.getElementById('s-model')?.value || 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: chatSystemPrompt,
+        messages: chatHistory
+      })
+    });
+    const data = await res.json();
+    document.getElementById('chat-typing')?.remove();
+    const reply = data.content?.[0]?.text || 'เกิดข้อผิดพลาดครับ';
+    addChatMsg(reply, 'bot');
+    chatHistory.push({ role: 'assistant', content: reply });
+  } catch(e) {
+    document.getElementById('chat-typing')?.remove();
+    addChatMsg('เกิดข้อผิดพลาด กรุณาตรวจสอบ API Key', 'bot');
+  }
+  chatBusy = false;
+  document.getElementById('chat-send').disabled = false;
+}
+
+document.getElementById('chat-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); chatSend(); }
+});
+document.getElementById('chat-input').addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 100) + 'px';
+});
+</script>
+</body>
+</html>
